@@ -209,6 +209,7 @@ struct buffer_write_struct {
     uint8_t *buffer;
     size_t buffer_used;
     size_t buffer_len;
+    int overflow;
 };
 
 static int write_buffer_cb(int c, void* data)
@@ -221,19 +222,25 @@ static int write_buffer_cb(int c, void* data)
         return c;
     } else {
         /* Buffer isn't big enough */
+        bws->overflow = 1;
         return -1;
     }
 }
 
 int binmark_filename_to_buffer(const char* filename, uint8_t *buffer, size_t buffer_len)
 {
-    struct buffer_write_struct bws = {NULL, 0, 0};
+    struct buffer_write_struct bws = {NULL, 0, 0, 0};
     int len = 0;
 
     bws.buffer = buffer;
     bws.buffer_len = buffer_len;
 
     len = binmark_filename_to_cb(filename, &bws, write_buffer_cb);
+
+    if (len >= 0 && bws.overflow) {
+        fprintf(stderr, "Error: output is too big for the buffer\n");
+        return -1;
+    }
 
     return len;
 }
