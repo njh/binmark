@@ -37,6 +37,33 @@ do
   fi
 done
 
+# Check that an unreadable input file gives the expected error message,
+# no output and a non-zero exit status, in every output mode
+test_unreadable() {
+  local testname="$1" filepath="$2" expectederror="$3"
+  local mode output error status
+
+  for mode in b c x; do
+      ((totalcount++))
+      echo "Testing: $testname (-$mode)"
+
+      output=$(./binmark -$mode "$filepath" 2>/dev/null)
+      status=$?
+      error=$(./binmark -$mode "$filepath" 2>&1 >/dev/null)
+
+      if [ $status -ne 0 ] && [ -z "$output" ] && [ "$error" = "$expectederror" ]; then
+          echo " => OK"
+      else
+          echo "status=$status output='$output' error='$error'"
+          echo " => Failed"
+          ((failcount++))
+      fi
+  done
+}
+
+test_unreadable "input_is_directory" "tests" "Failed to read input file: Is a directory"
+test_unreadable "input_missing" "tests/does_not_exist.bm" "Failed to open input file: No such file or directory"
+
 echo
 echo "Tests: $totalcount, Failures: $failcount, Errors: $errorcount"
 

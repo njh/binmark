@@ -188,6 +188,12 @@ int binmark_filename_to_cb(const char* filename, void* output, binmark_write_cb 
 
     len = binmark_cb_to_cb(input, output, read_cb, write_cb);
 
+    /* fgetc() returns EOF for read errors too, for example if it is a directory */
+    if (ferror(input)) {
+        perror("Failed to read input file");
+        len = -1;
+    }
+
     fclose(input);
     return len;
 }
@@ -287,6 +293,7 @@ static void usage(void)
 int main(int argc, char **argv)
 {
     int opt, mode = 0;
+    int len = 0;
 
     /* Parse Switches */
     while ((opt = getopt(argc, argv, "bcx")) != -1) {
@@ -318,17 +325,21 @@ int main(int argc, char **argv)
     }
 
     if (mode == MODE_BINARY) {
-        binmark_filename_to_stream(argv[0], stdout);
+        len = binmark_filename_to_stream(argv[0], stdout);
 
     } else if (mode == MODE_HEXSTREAM) {
-        binmark_filename_to_cb(argv[0], stdout, write_hex);
+        len = binmark_filename_to_cb(argv[0], stdout, write_hex);
 
     } else if (mode == MODE_C) {
         uint8_t buffer[4096];
-        int len = binmark_filename_to_buffer(argv[0], buffer, sizeof(buffer));
+        len = binmark_filename_to_buffer(argv[0], buffer, sizeof(buffer));
         if (len >= 0) {
             print_c_block(stdout, buffer, len);
         }
+    }
+
+    if (len < 0) {
+        return EXIT_FAILURE;
     }
 
     return 0;
