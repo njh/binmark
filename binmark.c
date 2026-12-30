@@ -215,7 +215,7 @@ static int write_buffer_cb(int c, void* data)
 {
     struct buffer_write_struct *bws = (struct buffer_write_struct*)data;
 
-    if (bws->buffer_used + 1 < bws->buffer_len) {
+    if (bws->buffer_used < bws->buffer_len) {
         bws->buffer[bws->buffer_used] = c;
         bws->buffer_used++;
         return c;
