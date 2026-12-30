@@ -74,6 +74,19 @@ else
     ((failcount++))
 fi
 
+# Check that the C data structure format has the right bytes when there are a lot of them
+((totalcount++))
+echo "Testing: c_format_large"
+large_input() {
+  for ((i=0; i<5000; i++)); do printf '%02x ' $((i % 251)); done
+}
+if cmp <(large_input | tr -d ' ') <(large_input | ./binmark -c /dev/stdin | grep -o '0x[0-9a-f]*' | sed 's/0x//' | tr -d '\n'); then
+    echo " => OK"
+else
+    echo " => Failed"
+    ((failcount++))
+fi
+
 echo
 echo "Tests: $totalcount, Failures: $failcount, Errors: $errorcount"
 

@@ -257,27 +257,49 @@ static int write_hex(int c, void* output)
     }
 }
 
-static void print_c_block(FILE *output, const uint8_t *buffer, int buffer_len)
+struct c_write_struct {
+    FILE *output;
+    size_t count;
+};
+
+/* Write a single byte of a C array, starting a new line every 8 bytes */
+static int write_c(int c, void* data)
 {
-    int i;
+    struct c_write_struct *cws = (struct c_write_struct*)data;
+    const char *separator;
+    int result;
 
-    fprintf(output, "uint8_t buffer[] = {");
-
-    for (i=0; i<buffer_len; i++) {
-        if (i % 8 == 0) {
-            fprintf(output, "\n    ");
-        } else {
-            fprintf(output, " ");
-        }
-        fprintf(output, "0x%2.2x", buffer[i]);
-        if (i == buffer_len - 1) {
-            fprintf(output, "\n");
-        } else {
-            fprintf(output, ",");
-        }
+    if (cws->count == 0) {
+        separator = "uint8_t buffer[] = {\n    ";
+    } else if (cws->count % 8 == 0) {
+        separator = ",\n    ";
+    } else {
+        separator = ", ";
     }
 
-    fprintf(output, "};\n");
+    result = fprintf(cws->output, "%s0x%2.2x", separator, (uint8_t)c);
+    cws->count++;
+
+    return result < 0 ? result : c;
+}
+
+static int filename_to_c(const char* filename, FILE* output)
+{
+    struct c_write_struct cws = {NULL, 0};
+    int len = 0;
+
+    cws.output = output;
+
+    len = binmark_filename_to_cb(filename, &cws, write_c);
+    if (len < 0) return len;
+
+    if (cws.count == 0) {
+        fprintf(output, "uint8_t buffer[] = {};\n");
+    } else {
+        fprintf(output, "\n};\n");
+    }
+
+    return len;
 }
 
 static void usage(void)
@@ -331,11 +353,7 @@ int main(int argc, char **argv)
         len = binmark_filename_to_cb(argv[0], stdout, write_hex);
 
     } else if (mode == MODE_C) {
-        uint8_t buffer[4096];
-        len = binmark_filename_to_buffer(argv[0], buffer, sizeof(buffer));
-        if (len >= 0) {
-            print_c_block(stdout, buffer, len);
-        }
+        len = filename_to_c(argv[0], stdout);
     }
 
     if (len < 0) {
