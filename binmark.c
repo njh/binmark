@@ -276,7 +276,7 @@ static void print_c_block(FILE *output, const uint8_t *buffer, int buffer_len)
 
 static void usage(void)
 {
-    fprintf(stderr, "Usage: binmark [options] file...\n");
+    fprintf(stderr, "Usage: binmark [options] file\n");
     fprintf(stderr, "Options\n");
     fprintf(stderr, "  -b  Binary output format (default)\n");
     fprintf(stderr, "  -c  C data structure format\n");
@@ -311,6 +311,9 @@ int main(int argc, char **argv)
 
     if (argc < 1) {
         fprintf(stderr, "No filename given\n");
+        usage();
+    } else if (argc > 1) {
+        fprintf(stderr, "Only one filename can be given\n");
         usage();
     }
 
