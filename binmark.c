@@ -260,12 +260,14 @@ static void print_c_block(FILE *output, const uint8_t *buffer, int buffer_len)
     for (i=0; i<buffer_len; i++) {
         if (i % 8 == 0) {
             fprintf(output, "\n    ");
+        } else {
+            fprintf(output, " ");
         }
         fprintf(output, "0x%2.2x", buffer[i]);
         if (i == buffer_len - 1) {
             fprintf(output, "\n");
         } else {
-            fprintf(output, ", ");
+            fprintf(output, ",");
         }
     }
 
