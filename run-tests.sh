@@ -64,6 +64,16 @@ test_unreadable() {
 test_unreadable "input_is_directory" "tests" "Failed to read input file: Is a directory"
 test_unreadable "input_missing" "tests/does_not_exist.bm" "Failed to open input file: No such file or directory"
 
+# Check the layout of the C data structure format
+((totalcount++))
+echo "Testing: c_format"
+if ./binmark -c tests/mqtt_publish.bm | cmp tests/mqtt_publish.expect-c -; then
+    echo " => OK"
+else
+    echo " => Failed"
+    ((failcount++))
+fi
+
 echo
 echo "Tests: $totalcount, Failures: $failcount, Errors: $errorcount"
 
