@@ -215,6 +215,9 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
                         write_cb(escaped, output);
                         count++;
                     }
+                } else if (chr2 > 0x7F) {
+                    fprintf(stderr, "Error: non-ASCII character in string: 0x%2.2x\n", chr2);
+                    return -1;
                 } else {
                     write_cb(chr2, output);
                     count++;
