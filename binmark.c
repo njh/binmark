@@ -172,7 +172,10 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
 
         } else if (isxdigit(chr)) {
             int chr2 = read_cb(input);
-            if (!isxdigit(chr2)) {
+            if (chr2 == EOF) {
+                fprintf(stderr, "Error: unexpected end of input after hex digit\n");
+                return -1;
+            } else if (!isxdigit(chr2)) {
                 fprintf(stderr, "Error: got non-hex digit after hex digit: '%c'\n", chr2);
                 return -1;
             }
