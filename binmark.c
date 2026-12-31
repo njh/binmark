@@ -178,7 +178,9 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
                 return -1;
             }
 
-            write_cb((ascii_to_hex(chr) << 4) + ascii_to_hex(chr2), output);
+            if (write_cb((ascii_to_hex(chr) << 4) + ascii_to_hex(chr2), output) < 0) {
+                return -1;
+            }
             count++;
 
         } else if (chr == '.') {
@@ -188,7 +190,9 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
                 return -1;
             }
 
-            write_cb(num, output);
+            if (write_cb(num, output) < 0) {
+                return -1;
+            }
             count++;
 
         } else if (chr == '"') {
@@ -205,14 +209,18 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
                     if (escaped < 0) {
                         return -1;
                     } else {
-                        write_cb(escaped, output);
+                        if (write_cb(escaped, output) < 0) {
+                            return -1;
+                        }
                         count++;
                     }
                 } else if (chr2 > 0x7F) {
                     fprintf(stderr, "Error: non-ASCII character in string: 0x%2.2x\n", chr2);
                     return -1;
                 } else {
-                    write_cb(chr2, output);
+                    if (write_cb(chr2, output) < 0) {
+                        return -1;
+                    }
                     count++;
                 }
             }
@@ -223,7 +231,9 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
             if (escaped < 0) {
                 return -1;
             } else {
-                write_cb(escaped, output);
+                if (write_cb(escaped, output) < 0) {
+                    return -1;
+                }
                 count++;
             }
 
@@ -309,9 +319,8 @@ int binmark_filename_to_buffer(const char* filename, uint8_t *buffer, size_t buf
 
     len = binmark_filename_to_cb(filename, &bws, write_buffer_cb);
 
-    if (len >= 0 && bws.overflow) {
+    if (bws.overflow) {
         fprintf(stderr, "Error: output is too big for the buffer\n");
-        return -1;
     }
 
     return len;
@@ -435,13 +444,13 @@ int main(int argc, char **argv)
         len = filename_to_c(argv[0], stdout);
     }
 
-    if (len < 0) {
-        return EXIT_FAILURE;
-    }
-
     /* Output is buffered, so some write errors only happen when it is flushed */
     if (fflush(stdout) != 0 || ferror(stdout)) {
         perror("Failed to write output");
+        return EXIT_FAILURE;
+    }
+
+    if (len < 0) {
         return EXIT_FAILURE;
     }
 

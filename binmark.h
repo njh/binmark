@@ -10,6 +10,9 @@ extern "C" {
 #endif
 
 typedef int (*binmark_read_cb)(void* data);
+
+/** Write a single byte. Like fputc(), it should return a negative number if it fails,
+    which stops the conversion */
 typedef int (*binmark_write_cb)(int c, void* data);
 
 /* All of these functions return the number of bytes written, or -1 if there was an error */

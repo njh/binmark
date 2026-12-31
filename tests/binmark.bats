@@ -56,6 +56,16 @@ check_output_closed() {
   [[ "$output" == "Failed to write output: "* ]]
 }
 
+# It should stop when writing fails, instead of parsing the rest of the input
+check_output_closed_large() {
+  # Too big for the output buffer, so the invalid character should never be reached
+  awk 'BEGIN { for (i = 0; i < 300000; i++) print "41"; print "G" }' >"$BATS_TEST_TMPDIR/large.bm"
+  run with_output_closed "$BINMARK" "$1" "$BATS_TEST_TMPDIR/large.bm"
+  [ "$status" -eq 1 ]
+  [ "${#lines[@]}" -eq 1 ]
+  [[ "$output" == "Failed to write output: "* ]]
+}
+
 with_output_closed() {
   "$@" >&-
 }
@@ -67,6 +77,8 @@ for mode in -b -c -x; do
     check_unreadable $mode does_not_exist.bm "Failed to open input file: No such file or directory"
   bats_test_function --description "output_closed ($mode)" -- \
     check_output_closed $mode
+  bats_test_function --description "output_closed_large ($mode)" -- \
+    check_output_closed_large $mode
 done
 
 
