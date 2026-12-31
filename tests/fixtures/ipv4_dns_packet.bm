@@ -28,11 +28,11 @@ cd7b               # UDP Destination Port
 .6 "google"        # DNS Query: "google.com"
 .3 "com"
 00
-0001               # DNS Type Type: A
+0001               # DNS Query Type: A
 0001               # DNS Query Class: IN
 
 c00c               # Pointer to DNS query
-0001               # DNS Type Type: A
+0001               # DNS Type: A
 0001               # DNS Query Class: IN
 0000012b           # DNS Time to Live: 299
 0004               # DNS Data Length

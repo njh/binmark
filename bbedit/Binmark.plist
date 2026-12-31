@@ -56,7 +56,7 @@
 		<!--
 			Decimal integers, escape sequences that are outside of a string, and hex bytes.
 			Escapes have to be matched here, so that \" isn't mistaken for the start of a string.
-			Hex bytes have to be matched here, otherwise BBEdit only colors the ones that look like
+			Hex bytes have to be matched here, otherwise BBEdit only colours the ones that look like
 			decimal numbers: 03 but not 3B.
 			Integers and octal escapes that are out of range are skipped, so that the digits in them
 			aren't mistaken for hex bytes.
