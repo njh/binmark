@@ -201,7 +201,10 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
         } else if (chr == '"') {
             while (1) {
                 int chr2 = read_char(input, read_cb, &readahead);
-                if (chr2 == EOF || chr2 == '"') {
+                if (chr2 == EOF) {
+                    fprintf(stderr, "Error: string is missing a closing quote\n");
+                    return -1;
+                } else if (chr2 == '"') {
                     break;
                 } else if (chr2 == '\\') {
                     int chr3 = read_cb(input);
