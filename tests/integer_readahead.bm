@@ -1,0 +1,1 @@
+.65"A"  # integer 65=0x41, then '"' goes into readahead and is replayed as the start of a string
