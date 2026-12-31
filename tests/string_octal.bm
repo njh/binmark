@@ -1,0 +1,5 @@
+"A\043B\012"   # 41 23 42 0A
+"\12"          # 0A - closing quote straight after a short escape
+"\1\2"         # 01 02
+"\128"         # 0A 38 - 8 is not an octal digit
+"\0411"        # 21 31 - no more than three digits are used

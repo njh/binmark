@@ -1,0 +1,13 @@
+# One, two and three digit octal escapes
+\0 \00 \000             # 00 00 00
+\7 \12 \020 \040 \377   # 07 0A 10 20 FF
+
+# No more than three digits are used
+\04141                  # 21 41
+
+# The character after a short escape must not be lost
+\1\2                    # 01 02
+\12"A"                  # 0A 41
+\1.5                    # 01 05
+\7# comment
+\7

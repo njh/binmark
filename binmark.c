@@ -16,6 +16,8 @@
 
 #include "binmark.h"
 
+/* No readahead character stored; can't use 0 (valid NUL) or -1 (EOF) */
+#define NO_READAHEAD  (-2)
 
 
 static int ascii_to_hex(char c)
@@ -35,7 +37,6 @@ static int ascii_to_hex(char c)
 static int escape_to_hex(int c)
 {
     switch(c) {
-        case '0':  return 0x00;
         case 'a':  return 0x07;
         case 'b':  return 0x08;
         case 'f':  return 0x0C;
@@ -52,20 +53,64 @@ static int escape_to_hex(int c)
     }
 }
 
+static int is_octal_digit(int c)
+{
+    return c >= '0' && c <= '7';
+}
+
+/* Get the next character, using the stored readahead character if there is one */
+static int read_char(void* input, binmark_read_cb read_cb, int *readahead)
+{
+    if (*readahead != NO_READAHEAD) {
+        int chr = *readahead;
+        *readahead = NO_READAHEAD;
+        return chr;
+    } else {
+        return read_cb(input);
+    }
+}
+
+/* Parse an escape sequence, starting with the character after the backslash.
+   Returns the byte value, or -1 if it is invalid */
+static int parse_escape(int chr, void* input, binmark_read_cb read_cb, int *readahead)
+{
+    int num, digits;
+
+    if (!is_octal_digit(chr)) {
+        num = escape_to_hex(chr);
+        if (num < 0) {
+            fprintf(stderr, "Error: invalid escape sequence '%c'\n", chr);
+        }
+        return num;
+    }
+
+    /* Between one and three octal digits */
+    num = chr - '0';
+    for (digits = 1; digits < 3; digits++) {
+        int chr2 = read_char(input, read_cb, readahead);
+        if (!is_octal_digit(chr2)) {
+            /* Store the extra character for later */
+            *readahead = chr2;
+            break;
+        }
+        num = (num << 3) + (chr2 - '0');
+    }
+
+    if (num > 0xFF) {
+        fprintf(stderr, "Error: octal escape sequence is greater than 255: \\%o\n", num);
+        return -1;
+    }
+
+    return num;
+}
+
 int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark_write_cb write_cb)
 {
     size_t count = 0;
-    int readahead = 0;
+    int readahead = NO_READAHEAD;
 
     while (1) {
-        int chr;
-
-        if (readahead) {
-            chr = readahead;
-            readahead = 0;
-        } else {
-            chr = read_cb(input);
-        }
+        int chr = read_char(input, read_cb, &readahead);
 
         if (chr == EOF) {
             break;
@@ -121,14 +166,13 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
 
         } else if (chr == '"') {
             while (1) {
-                int chr2 = read_cb(input);
+                int chr2 = read_char(input, read_cb, &readahead);
                 if (chr2 == EOF || chr2 == '"') {
                     break;
                 } else if (chr2 == '\\') {
                     int chr3 = read_cb(input);
-                    int escaped = escape_to_hex(chr3);
+                    int escaped = parse_escape(chr3, input, read_cb, &readahead);
                     if (escaped < 0) {
-                        fprintf(stderr, "Error: invalid escape sequence '%c'\n", chr3);
                         return -1;
                     } else {
                         write_cb(escaped, output);
@@ -145,9 +189,8 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
             if (chr2 == EOF) {
                 break;
             } else {
-                int escaped = escape_to_hex(chr2);
+                int escaped = parse_escape(chr2, input, read_cb, &readahead);
                 if (escaped < 0) {
-                    fprintf(stderr, "Error: invalid escape sequence '%c'\n", chr2);
                     return -1;
                 } else {
                     write_cb(escaped, output);
