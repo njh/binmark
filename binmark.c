@@ -113,40 +113,33 @@ static int parse_escape(int chr, void* input, binmark_read_cb read_cb, int *read
    Returns the byte value, or -1 if it is invalid */
 static int parse_integer(void* input, binmark_read_cb read_cb, int *readahead)
 {
-    /* Big enough for a minus sign, one digit too many and a NUL */
-    char chars[6];
-    int len = 0, digits = 0;
-    int num;
+    int sign = 1, num = 0;
 
     int chr = read_cb(input);
     if (chr == '-') {
-        chars[len++] = chr;
+        sign = -1;
         chr = read_cb(input);
     }
 
-    while (isdigit(chr) && digits < 4) {
-        chars[len++] = chr;
-        digits++;
+    if (!isdigit(chr)) {
+        fprintf(stderr, "Error: invalid integer: %s\n", sign < 0 ? "-" : "");
+        return -1;
+    }
+
+    while (isdigit(chr)) {
+        num = (num * 10) + (sign * (chr - '0'));
+
+        /* Check after every digit, so that a long integer can't overflow */
+        if (num < -128 || num > 255) {
+            fprintf(stderr, "Error: integer out of range: %d\n", num);
+            return -1;
+        }
+
         chr = read_cb(input);
     }
-    chars[len] = '\0';
 
     /* Store the extra character for later */
     *readahead = chr;
-
-    if (digits < 1) {
-        fprintf(stderr, "Error: invalid integer: %s\n", chars);
-        return -1;
-    } else if (digits > 3) {
-        fprintf(stderr, "Error: integer has more than three digits: %s\n", chars);
-        return -1;
-    }
-
-    num = atoi(chars);
-    if (num < -128 || num > 255) {
-        fprintf(stderr, "Error: integer out of range: %d\n", num);
-        return -1;
-    }
 
     /* Negative numbers are stored as two's complement */
     return num & 0xFF;
