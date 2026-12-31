@@ -1,0 +1,39 @@
+# A black and white GIF image, 3 pixels wide and 5 pixels high
+# The image data isn't compressed, so that each pixel is a single byte
+# Widths, heights and other 16-bit numbers have the low byte first
+
+# Header
+"GIF89a"     # Signature and version
+
+# Logical screen descriptor
+03 00        # Width
+05 00        # Height
+F0           # Flags: has a global color table, 8 bits per channel, 2 colors
+00           # Background color number
+00           # Pixel aspect ratio: not specified
+
+# Global color table (red, green, blue)
+FF FF FF     # Color 0: white
+00 00 00     # Color 1: black
+
+# Image descriptor
+2C           # Start of image
+00 00        # Left
+00 00        # Top
+03 00        # Width
+05 00        # Height
+00           # Flags: no local color table
+
+# Image data
+.7           # LZW minimum code size: makes every code 8 bits long
+.17          # Length in bytes
+80           # Clear code
+01 00 00     # The color number of each pixel, one row per line
+00 01 00
+00 00 00
+00 00 00
+00 00 00
+81           # End code
+00           # End of image data
+
+3B           # End of file
