@@ -2,7 +2,7 @@
 #
 # Tests for the binmark command line tool
 #
-# There is a test for each of the .bm files in this directory:
+# There is a test for each of the .bm files in the fixtures directory:
 #
 # .bm     : the input file
 # .expect : the expected output, in hexadecimal
@@ -13,9 +13,10 @@
 bats_require_minimum_version 1.11.0
 
 BINMARK="$BATS_TEST_DIRNAME/../binmark"
+FIXTURES="$BATS_TEST_DIRNAME/fixtures"
 
 setup() {
-  cd "$BATS_TEST_DIRNAME" || return
+  cd "$FIXTURES" || return
 }
 
 check_file() {
@@ -35,7 +36,7 @@ check_file() {
   diff "$name.expect" "$output"
 }
 
-for file in "$BATS_TEST_DIRNAME"/*.bm; do
+for file in "$FIXTURES"/*.bm; do
   name=$(basename "$file" .bm)
   bats_test_function --description "$name" -- check_file "$name"
 done

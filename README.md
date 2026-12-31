@@ -37,14 +37,14 @@ Given the following sample input file, which is reasonably easy read:
 
 The default is to output as a binary stream - visualised here using the hexdump command:
 
-    ./binmark -b tests/mqtt_publish.bm | hexdump -C
+    ./binmark -b tests/fixtures/mqtt_publish.bm | hexdump -C
     00000000  30 11 00 04 74 65 73 74  68 65 6c 6c 6f 20 77 6f  |0...testhello wo|
     00000010  72 6c 64                                          |rld|
     00000013
 
 It is also possible to output as C data structure:
 
-    ./binmark -c tests/mqtt_publish.bm
+    ./binmark -c tests/fixtures/mqtt_publish.bm
     uint8_t buffer[] = {
         0x30, 0x11, 0x00, 0x04, 0x74, 0x65, 0x73, 0x74,
         0x68, 0x65, 0x6c, 0x6c, 0x6f, 0x20, 0x77, 0x6f,
@@ -53,7 +53,7 @@ It is also possible to output as C data structure:
 
 Or as a stream of hexadecimal text:
 
-    ./binmark -x tests/mqtt_publish.bm
+    ./binmark -x tests/fixtures/mqtt_publish.bm
     301100047465737468656c6c6f20776f726c64
 
 
@@ -62,10 +62,10 @@ More examples
 
 Some examples of real-world file formats and network packets:
 
-* [GIF image](/tests/3x5_gif_image.bm) - a tiny black and white image, with every field explained
-* [PGM image](/tests/pgm_feep.bm) - a greyscale image, laid out so that you can see the picture in the hexadecimal
-* [DNS response](/tests/ipv4_dns_packet.bm) - an Ethernet frame containing the IPv4 address of google.com
-* [MQTT connect packet](/tests/mqtt_connect.bm) - as sent by the `mosquitto_pub` command
+* [GIF image](/tests/fixtures/3x5_gif_image.bm) - a tiny black and white image, with every field explained
+* [PGM image](/tests/fixtures/pgm_feep.bm) - a greyscale image, laid out so that you can see the picture in the hexadecimal
+* [DNS response](/tests/fixtures/ipv4_dns_packet.bm) - an Ethernet frame containing the IPv4 address of google.com
+* [MQTT connect packet](/tests/fixtures/mqtt_connect.bm) - as sent by the `mosquitto_pub` command
 
 
 But why?
@@ -123,9 +123,9 @@ Or just the tests with a name matching a regular expression:
 
     bats tests --filter octal
 
-To add a test, create a `.bm` file in the `tests` directory and a `.expect` file containing
-the expected output in hexadecimal. If it should fail, also add a `.error` file containing the
-expected error message.
+To add a test, create a `.bm` file in the `tests/fixtures` directory and a `.expect` file
+containing the expected output in hexadecimal. If it should fail, also add a `.error` file
+containing the expected error message.
 
 
 License
