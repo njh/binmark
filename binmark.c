@@ -367,6 +367,12 @@ int main(int argc, char **argv)
         return EXIT_FAILURE;
     }
 
+    /* Output is buffered, so some write errors only happen when it is flushed */
+    if (fflush(stdout) != 0 || ferror(stdout)) {
+        perror("Failed to write output");
+        return EXIT_FAILURE;
+    }
+
     return 0;
 }
 

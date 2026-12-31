@@ -77,6 +77,18 @@ test_unreadable() {
 test_unreadable "input_is_directory" "tests" "Failed to read input file: Is a directory"
 test_unreadable "input_missing" "tests/does_not_exist.bm" "Failed to open input file: No such file or directory"
 
+# Check that failing to write the output gives a non-zero exit status, by closing stdout
+for mode in b c x; do
+    ((totalcount++))
+    echo "Testing: output_closed (-$mode)"
+    if ./binmark -$mode tests/string.bm 2>/dev/null >&-; then
+        echo " => Failed"
+        ((failcount++))
+    else
+        echo " => OK"
+    fi
+done
+
 # Check the layout of the C data structure format
 ((totalcount++))
 echo "Testing: c_format"
