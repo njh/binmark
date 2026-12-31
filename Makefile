@@ -10,7 +10,7 @@ binmark: binmark.c binmark.h
 	$(CC) $(CFLAGS) -DBINMARK_TOOL -o binmark binmark.c
 
 test: binmark
-	@./run-tests.sh
+	bats tests
 
 install: binmark
 	install -d $(PREFIX)/bin

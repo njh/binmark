@@ -93,6 +93,25 @@ Other Languages
 * JavaScript: https://github.com/njh/binmark-js
 
 
+Running the tests
+-----------------
+
+The tests use [bats](https://github.com/bats-core/bats-core), version 1.11 or later.
+On macOS it can be installed using `brew install bats-core`, or on Debian and Ubuntu using `apt install bats`.
+
+To run all the tests:
+
+    make test
+
+Or just the tests with a name matching a regular expression:
+
+    bats tests --filter octal
+
+To add a test, create a `.bm` file in the `tests` directory and a `.expect` file containing
+the expected output in hexadecimal. If it should fail, also add a `.error` file containing the
+expected error message.
+
+
 License
 -------
 

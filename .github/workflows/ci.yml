@@ -15,5 +15,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Install bats
+        run: |
+          sudo apt update
+          sudo apt install --yes bats
+
       - name: Build and test
         run: make test
