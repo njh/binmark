@@ -1,0 +1,10 @@
+# A dash is only a minus sign straight after the dot, otherwise it is ignored
+.1-02          # 01 02
+.10-20         # 0A 20
+.-1-99         # FF 99
+.255-01        # FF 01
+.1-.2          # 01 02
+.-1-.-2        # FF FE
+.1--02         # 01 02
+.65-"A"        # 41 41
+.-128-         # 80

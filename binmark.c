@@ -104,6 +104,49 @@ static int parse_escape(int chr, void* input, binmark_read_cb read_cb, int *read
     return num;
 }
 
+/* Parse an 8-bit decimal integer, starting with the character after the dot.
+   Returns the byte value, or -1 if it is invalid */
+static int parse_integer(void* input, binmark_read_cb read_cb, int *readahead)
+{
+    /* Big enough for a minus sign, one digit too many and a NUL */
+    char chars[6];
+    int len = 0, digits = 0;
+    int num;
+
+    int chr = read_cb(input);
+    if (chr == '-') {
+        chars[len++] = chr;
+        chr = read_cb(input);
+    }
+
+    while (isdigit(chr) && digits < 4) {
+        chars[len++] = chr;
+        digits++;
+        chr = read_cb(input);
+    }
+    chars[len] = '\0';
+
+    /* Store the extra character for later */
+    *readahead = chr;
+
+    if (digits < 1) {
+        fprintf(stderr, "Error: invalid integer: %s\n", chars);
+        return -1;
+    } else if (digits > 3) {
+        fprintf(stderr, "Error: integer has more than three digits: %s\n", chars);
+        return -1;
+    }
+
+    num = atoi(chars);
+    if (num < -128 || num > 255) {
+        fprintf(stderr, "Error: integer out of range: %d\n", num);
+        return -1;
+    }
+
+    /* Negative numbers are stored as two's complement */
+    return num & 0xFF;
+}
+
 int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark_write_cb write_cb)
 {
     size_t count = 0;
@@ -139,35 +182,13 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
 
         } else if (chr == '.') {
             /* 8-bit Integer */
-            char chars[5];
-            int digits = 0;
-
-            while (digits < 4) {
-                int chr2 = read_cb(input);
-                if (isdigit(chr2) || chr2 == '-') {
-                    chars[digits++] = chr2;
-                } else {
-                    /* Store the extra character for later */
-                    readahead = chr2;
-                    break;
-                }
-            }
-
-            chars[digits] = '\0';
-
-            if (digits < 1 || digits > 4) {
-                fprintf(stderr, "Error: invalid integer: %s\n", chars);
+            int num = parse_integer(input, read_cb, &readahead);
+            if (num < 0) {
                 return -1;
-            } else {
-                int num = atoi(chars);
-                if (num < -128 || num > 255) {
-                    fprintf(stderr, "Error: integer out of range: %d\n", num);
-                    return -1;
-                }
-
-                write_cb((uint8_t)num & 0xFF, output);
-                count++;
             }
+
+            write_cb(num, output);
+            count++;
 
         } else if (chr == '"') {
             while (1) {
