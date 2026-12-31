@@ -57,6 +57,17 @@ Or as a stream of hexadecimal text:
     301100047465737468656c6c6f20776f726c64
 
 
+More examples
+-------------
+
+Some examples of real-world file formats and network packets:
+
+* [GIF image](/tests/3x5_gif_image.bm) - a tiny black and white image, with every field explained
+* [PGM image](/tests/pgm_feep.bm) - a greyscale image, laid out so that you can see the picture in the hexadecimal
+* [DNS response](/tests/ipv4_dns_packet.bm) - an Ethernet frame containing the IPv4 address of google.com
+* [MQTT connect packet](/tests/mqtt_connect.bm) - as sent by the `mosquitto_pub` command
+
+
 But why?
 --------
 
