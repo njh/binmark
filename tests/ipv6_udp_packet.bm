@@ -3,7 +3,7 @@ a4:5e:60:da:58:9d  # Ethernet Source
 86DD               # EtherType
 
 60 00 00 00        # IPv6 header (0x60 followed by three null bytes)
-000d               # Length (32 bytes)
+0013               # Length (19 bytes)
 .17                # Protocol (UDP)
 .64                # Hop Limit
 
@@ -12,8 +12,8 @@ a4:5e:60:da:58:9d  # Ethernet Source
 
 fa06               # UDP Source Port
 03f0               # UDP Destination Port
-000d               # Length (32 bytes)
-5e37               # Checksum
+0013               # Length (19 bytes)
+302f               # Checksum
 
 # The UDP payload
 "Hello World"
