@@ -9,9 +9,7 @@
 #ifndef BINMARK_HH
 #define BINMARK_HH
 
-extern "C" {
-    #include "binmark.h"
-}
+#include "binmark.h"
 
 class BinmarkFile {
 public:
