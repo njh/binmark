@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+	Binmark language module for BBEdit
+
+	To install, copy this file to the following folder and then restart BBEdit:
+	~/Library/Application Support/BBEdit/Language Modules/
+
+	The patterns follow the definition of the language in GRAMMAR.md
+-->
+<plist version="1.0">
+<dict>
+	<key>BBEditDocumentType</key>
+	<string>CodelessLanguageModule</string>
+	<key>BBLMLanguageDisplayName</key>
+	<string>Binmark</string>
+	<key>BBLMLanguageCode</key>
+	<string>BinM</string>
+
+	<!-- The Language Playground in BBEdit 16.1 only imports the first of these, older versions need the second -->
+	<key>BBLMFilenameExtensions</key>
+	<array>
+		<string>bm</string>
+	</array>
+	<key>BBLMSuffixMap</key>
+	<array>
+		<dict>
+			<key>BBLMLanguageSuffix</key>
+			<string>.bm</string>
+		</dict>
+	</array>
+
+	<key>BBLMColorsSyntax</key>
+	<true/>
+	<key>BBLMIsCaseSensitive</key>
+	<true/>
+	<key>BBLMCommentLineDefault</key>
+	<string># </string>
+
+	<key>Language Features</key>
+	<dict>
+		<key>Identifier and Keyword Character Class</key>
+		<string>0-9A-Fa-f</string>
+
+		<key>Comment Pattern</key>
+		<string><![CDATA[#[^\r\n]*]]></string>
+
+		<!-- Strings may contain line breaks, so an unterminated string continues to the end of the file -->
+		<key>String Pattern</key>
+		<string><![CDATA[(?xs:
+			"
+			(?: [^"\\]++ | \\. )*+
+			(?: " | \\?\z )
+		)]]></string>
+
+		<!--
+			Decimal integers, escape sequences that are outside of a string, and hex bytes.
+			Escapes have to be matched here, so that \" isn't mistaken for the start of a string.
+			Hex bytes have to be matched here, otherwise BBEdit only colors the ones that look like
+			decimal numbers: 03 but not 3B.
+			Integers and octal escapes that are out of range are skipped, so that the digits in them
+			aren't mistaken for hex bytes.
+		-->
+		<key>Number Pattern</key>
+		<string><![CDATA[(?x:
+			\. 0* (?: 25[0-5] | 2[0-4][0-9] | 1[0-9][0-9] | [1-9]?[0-9] ) (?![0-9])	|
+			\.-0* (?: 12[0-8] | 1[01][0-9] | [1-9]?[0-9] ) (?![0-9])	|
+			\\ (?: [0-3][0-7][0-7] | [0-7][0-7]? (?![0-7]) )	|
+			\\ [abfnrtv?"'\\]	|
+			(?: \.-?[0-9]+ | \\[0-7]+ ) (*SKIP)(*FAIL)	|
+			(?: [0-9A-Fa-f][0-9A-Fa-f] )++
+		)]]></string>
+	</dict>
+</dict>
+</plist>
