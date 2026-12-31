@@ -160,6 +160,11 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
                 return -1;
             } else {
                 int num = atoi(chars);
+                if (num < -128 || num > 255) {
+                    fprintf(stderr, "Error: integer out of range: %d\n", num);
+                    return -1;
+                }
+
                 write_cb((uint8_t)num & 0xFF, output);
                 count++;
             }
