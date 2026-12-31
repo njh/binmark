@@ -21,6 +21,8 @@ The following characters are supported:
 | #             | The start of a comment - the rest of the line is ignored       |
 | \             | Escape sequences (\0 \a \b \f \n \r \t \v and octal like \043) |
 
+This is only a summary. See [GRAMMAR.md](/GRAMMAR.md) for the authoritative definition of the language.
+
 
 Example
 -------
@@ -91,6 +93,9 @@ Other Languages
 ---------------
 
 * JavaScript: https://github.com/njh/binmark-js
+
+All implementations, including this one, should follow [GRAMMAR.md](/GRAMMAR.md).
+If one behaves differently, it is a bug in that implementation.
 
 
 Running the tests
