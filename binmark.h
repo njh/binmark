@@ -6,6 +6,8 @@
 typedef int (*binmark_read_cb)(void* data);
 typedef int (*binmark_write_cb)(int c, void* data);
 
+/* All of these functions return the number of bytes written, or -1 if there was an error */
+
 /** Convert binmark to binary using callbacks for reading and writing */
 int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark_write_cb write_cb);
 

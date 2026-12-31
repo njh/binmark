@@ -5,6 +5,7 @@
 # .bm     : the input file
 # .expect : the expected output file (binary)
 # .result : the output of running the text locally
+# .error  : the expected error message, only for tests that should fail
 #
 
 totalcount=0
@@ -17,11 +18,23 @@ do
   testname=${filename%.*}
   expectedfile="tests/$testname.expect"
   resultfile="tests/$testname.result"
+  errorfile="tests/$testname.error"
 
   ((totalcount++))
   echo "Testing: $testname"
-  ./binmark -x $filepath > $resultfile
-  if [ $? -ne 0 ]; then
+  error=$(./binmark -x $filepath 2>&1 >$resultfile)
+  status=$?
+
+  if [ -f "$errorfile" ]; then
+      # It should have failed with the expected error message
+      if [ $status -eq 0 ] || [ "$error" != "$(cat $errorfile)" ]; then
+          echo "status=$status error='$error'"
+          echo " => Failed"
+          ((failcount++))
+          continue
+      fi
+  elif [ $status -ne 0 ]; then
+      echo "$error"
       echo " => Error"
       ((errorcount++))
       continue

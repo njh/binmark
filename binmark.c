@@ -86,7 +86,7 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
             int chr2 = read_cb(input);
             if (!isxdigit(chr2)) {
                 fprintf(stderr, "Error: got non-hex digit after hex digit: '%c'\n", chr2);
-                break;
+                return -1;
             }
 
             write_cb((ascii_to_hex(chr) << 4) + ascii_to_hex(chr2), output);
@@ -112,7 +112,7 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
 
             if (digits < 1 || digits > 4) {
                 fprintf(stderr, "Error: invalid integer: %s\n", chars);
-                break;
+                return -1;
             } else {
                 int num = atoi(chars);
                 write_cb((uint8_t)num & 0xFF, output);
@@ -129,7 +129,7 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
                     int escaped = escape_to_hex(chr3);
                     if (escaped < 0) {
                         fprintf(stderr, "Error: invalid escape sequence '%c'\n", chr3);
-                        break;
+                        return -1;
                     } else {
                         write_cb(escaped, output);
                         count++;
@@ -148,7 +148,7 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
                 int escaped = escape_to_hex(chr2);
                 if (escaped < 0) {
                     fprintf(stderr, "Error: invalid escape sequence '%c'\n", chr2);
-                    break;
+                    return -1;
                 } else {
                     write_cb(escaped, output);
                     count++;
@@ -157,7 +157,7 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
 
         } else {
             fprintf(stderr, "Error: unrecognised character in input: '%c'\n", chr);
-            break;
+            return -1;
         }
     }
 
