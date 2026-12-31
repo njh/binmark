@@ -76,6 +76,11 @@ static int parse_escape(int chr, void* input, binmark_read_cb read_cb, int *read
 {
     int num, digits;
 
+    if (chr == EOF) {
+        fprintf(stderr, "Error: missing character after escape\n");
+        return -1;
+    }
+
     if (!is_octal_digit(chr)) {
         num = escape_to_hex(chr);
         if (num < 0) {
@@ -215,16 +220,12 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
 
         } else if (chr == '\\') {
             int chr2 = read_cb(input);
-            if (chr2 == EOF) {
-                break;
+            int escaped = parse_escape(chr2, input, read_cb, &readahead);
+            if (escaped < 0) {
+                return -1;
             } else {
-                int escaped = parse_escape(chr2, input, read_cb, &readahead);
-                if (escaped < 0) {
-                    return -1;
-                } else {
-                    write_cb(escaped, output);
-                    count++;
-                }
+                write_cb(escaped, output);
+                count++;
             }
 
         } else {
