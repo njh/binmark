@@ -104,6 +104,8 @@ Other Languages
 ---------------
 
 * JavaScript: https://github.com/njh/binmark-js
+* Python: https://github.com/njh/python-binmark
+* Ruby: https://github.com/njh/ruby-binmark
 
 All implementations, including this one, should follow [GRAMMAR.md](/GRAMMAR.md).
 If one behaves differently, it is a bug in that implementation.
