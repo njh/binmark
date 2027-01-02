@@ -65,6 +65,7 @@ Some examples of real-world file formats and network packets:
 
 * [GIF image](/tests/fixtures/3x5_gif_image.bm) - a tiny black and white image, with every field explained
 * [PGM image](/tests/fixtures/pgm_feep.bm) - a greyscale image, laid out so that you can see the picture in the hexadecimal
+* [PBM image](/tests/fixtures/pbm_smiley.bm) - a black and white image, laid out so that you can see the picture in the binary
 * [DNS response](/tests/fixtures/ipv4_dns_packet.bm) - an Ethernet frame containing the IPv4 address of google.com
 * [MQTT connect packet](/tests/fixtures/mqtt_connect.bm) - as sent by the `mosquitto_pub` command
 

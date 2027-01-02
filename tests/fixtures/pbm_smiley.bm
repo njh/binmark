@@ -1,0 +1,14 @@
+# A smiley face, as a black and white PBM image
+# Each bit is a pixel: 1 is black and 0 is white
+
+"P4\n"       # File type: binary PBM
+"8 8\n"      # Width and height
+
+%00111100
+%01000010
+%10100101
+%10000001
+%10100101
+%10011001
+%01000010
+%00111100
