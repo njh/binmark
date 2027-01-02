@@ -1,0 +1,40 @@
+# The first line of "Twinkle, Twinkle, Little Star", as a MIDI file
+# 16-bit and 32-bit numbers have the high byte first
+
+# Header chunk
+"MThd"       # Chunk type
+00000006     # Chunk length: 6 bytes
+0000         # Format: a single track
+0001         # Number of tracks
+0060         # Ticks per quarter note: 96
+
+# Track chunk
+"MTrk"       # Chunk type
+00000047     # Chunk length: 71 bytes
+
+# Every event in a track starts with the number of ticks to wait before it happens
+00  FF 51 03 0927C0   # Set tempo: 600,000 microseconds per quarter note (100 BPM)
+00  C0 .10            # Set instrument on channel 1: music box
+
+# Notes are numbered in semitones, and middle C is 60
+# Velocity is how hard the key is pressed, from 0 to 127
+#
+# Wait  On  Note  Velocity    Wait   Off  Note  Velocity
+  00    90  .60   .100        .96    80   .60   .0        # C  Twin-
+  00    90  .60   .100        .96    80   .60   .0        # C  kle,
+  00    90  .67   .100        .96    80   .67   .0        # G  twin-
+  00    90  .67   .100        .96    80   .67   .0        # G  kle,
+  00    90  .69   .100        .96    80   .69   .0        # A  lit-
+  00    90  .69   .100        .96    80   .69   .0        # A  tle
+
+# The last note is held for 192 ticks, which is too big for a single byte. Longer waits are
+# split into groups of 7 bits, and the top bit says if there is another byte to come
+  00    90  .67   .100                                    # G  star
+%10000001             # Wait:
+                      #   1....... Another byte follows
+                      #   .0000001 High 7 bits: 1 x 128
+%01000000             #   0....... This is the last byte
+                      #   .1000000 Low 7 bits: 64
+80  .67  .0           # Note off
+
+00  FF 2F 00          # End of track
