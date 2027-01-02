@@ -19,7 +19,17 @@ cd7b               # UDP Destination Port
 4e7b               # UDP Checksum
 
 87ef               # DNS Transaction ID
-8180               # DNS Flags
+%10000001          # DNS Flags:
+                   #   1....... Message is a response
+                   #   .0000... Opcode: standard query
+                   #   .....0.. Not an authoritative answer
+                   #   ......0. Not truncated
+                   #   .......1 Recursion desired
+%10000000          #   1....... Recursion available
+                   #   .0...... Reserved
+                   #   ..0..... Answer is not authenticated
+                   #   ...0.... Checking is not disabled
+                   #   ....0000 Response code: no error
 0001               # DNS Question Count
 0001               # DNS Answer RRs
 0000               # DNS Authority RRs

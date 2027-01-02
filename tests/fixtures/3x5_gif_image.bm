@@ -8,7 +8,11 @@
 # Logical screen descriptor
 03 00        # Width
 05 00        # Height
-F0           # Flags: has a global color table, 8 bits per channel, 2 colors
+%11110000    # Flags:
+             #   1....... Has a global color table
+             #   .111.... 8 bits per color channel
+             #   ....0... Color table is not sorted
+             #   .....000 2 colors in the global color table
 00           # Background color number
 00           # Pixel aspect ratio: not specified
 
@@ -22,7 +26,7 @@ FF FF FF     # Color 0: white
 00 00        # Top
 03 00        # Width
 05 00        # Height
-00           # Flags: no local color table
+%00000000    # Flags: no local color table, not interlaced
 
 # Image data
 .7           # LZW minimum code size: makes every code 8 bits long

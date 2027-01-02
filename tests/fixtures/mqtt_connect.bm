@@ -5,7 +5,14 @@
 0004          # Protocol Name Length
 "MQTT"        # Protocol Name
 04            # Protocol Version number
-02            # Connect Flags
+%00000010     # Connect Flags:
+              #   0....... No username
+              #   .0...... No password
+              #   ..0..... Will message is not retained
+              #   ...00... Will message has a QoS of 0
+              #   .....0.. No will message
+              #   ......1. Clean session
+              #   .......0 Reserved
 003c          # Keep Alive (60 seconds)
 000a          # Client ID length
 "client1234"  # Client ID string
