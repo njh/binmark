@@ -109,6 +109,39 @@ static int parse_escape(int chr, void* input, binmark_read_cb read_cb, int *read
     return num;
 }
 
+/* Parse the eight digits of a binary byte, starting with the character after the percent sign.
+   Returns the byte value, or -1 if it is invalid */
+static int parse_binary(void* input, binmark_read_cb read_cb, int *readahead)
+{
+    int num = 0, digits = 0;
+
+    int chr = read_cb(input);
+    while (chr == '0' || chr == '1') {
+        digits++;
+        if (digits > 8) {
+            fprintf(stderr, "Error: binary byte has more than eight digits\n");
+            return -1;
+        }
+
+        num = (num << 1) + (chr - '0');
+        chr = read_cb(input);
+    }
+
+    if (digits < 8) {
+        if (isdigit(chr)) {
+            fprintf(stderr, "Error: got non-binary digit in binary byte: '%c'\n", chr);
+        } else {
+            fprintf(stderr, "Error: binary byte has fewer than eight digits\n");
+        }
+        return -1;
+    }
+
+    /* Store the extra character for later */
+    *readahead = chr;
+
+    return num;
+}
+
 /* Parse an 8-bit decimal integer, starting with the character after the dot.
    Returns the byte value, or -1 if it is invalid */
 static int parse_integer(void* input, binmark_read_cb read_cb, int *readahead)
@@ -179,6 +212,18 @@ int binmark_cb_to_cb(void* input, void* output, binmark_read_cb read_cb, binmark
             }
 
             if (write_cb((ascii_to_hex(chr) << 4) + ascii_to_hex(chr2), output) < 0) {
+                return -1;
+            }
+            count++;
+
+        } else if (chr == '%') {
+            /* Binary byte */
+            int num = parse_binary(input, read_cb, &readahead);
+            if (num < 0) {
+                return -1;
+            }
+
+            if (write_cb(num, output) < 0) {
                 return -1;
             }
             count++;
